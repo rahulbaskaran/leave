@@ -174,6 +174,17 @@
       color: var(--accent);
     }
 
+    .btn-danger {
+      background: var(--red-bg);
+      border-color: #fecaca;
+      color: var(--red-fg);
+    }
+
+    .btn-danger:hover {
+      background: #fecaca;
+      color: #7f1d1d;
+    }
+
     .btn-sm {
       padding: 4px 10px;
       font-size: 0.78rem;
@@ -405,9 +416,16 @@
 
     .modal-footer {
       display: flex;
-      justify-content: flex-end;
+      justify-content: space-between;
+      align-items: center;
       gap: 10px;
       margin-top: 16px;
+    }
+
+    .modal-footer-right {
+      display: flex;
+      gap: 10px;
+      margin-left: auto;
     }
 
     .hidden {
@@ -523,7 +541,7 @@
               <th>Sick Left</th>
               <th>Hosp. Left</th>
               <th>Unpaid Taken</th>
-              <th>Details / Edit</th>
+              <th>Manage</th>
             </tr>
           </thead>
           <tbody id="empTableBody"></tbody>
@@ -612,8 +630,11 @@
       </div>
 
       <div class="modal-footer">
-        <button type="button" class="btn btn-outline" id="btnCancelEmp">Cancel</button>
-        <button type="submit" class="btn btn-primary">Save Employee</button>
+        <button type="button" class="btn btn-danger hidden" id="btnModalRemoveEmp">Remove Employee</button>
+        <div class="modal-footer-right">
+          <button type="button" class="btn btn-outline" id="btnCancelEmp">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Employee</button>
+        </div>
       </div>
     </form>
   </div>
@@ -676,8 +697,10 @@
       </div>
 
       <div class="modal-footer">
-        <button type="button" class="btn btn-outline" id="btnCancelLeave">Cancel</button>
-        <button type="submit" class="btn btn-primary">Submit Leave</button>
+        <div class="modal-footer-right">
+          <button type="button" class="btn btn-outline" id="btnCancelLeave">Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit Leave</button>
+        </div>
       </div>
     </form>
   </div>
@@ -685,9 +708,8 @@
 
 <script>
   // PASTE YOUR DEPLOYED GOOGLE APPS SCRIPT WEB APP URL INSIDE THE QUOTES:
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxz20jpZhbXhZm3xp8vgcq0di-vCrfMNcCMpLblrkRGJC0EYpI6RXEU7QBUP6lB_Qg3_g/exec";
+  const SCRIPT_URL = "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL";
 
-  // Safe logo fallback if Logo Updated.jpg is not found in repo
   const logoImg = document.getElementById("companyLogo");
   logoImg.addEventListener("error", function () {
     const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#c81d32" stroke="#ffffff" stroke-width="3"/><text x="50" y="64" font-family="Georgia,serif" font-size="46" font-weight="bold" fill="#ffffff" text-anchor="middle">PS</text></svg>';
@@ -703,6 +725,8 @@
     "Unpaid Leave",
     "Other"
   ];
+
+  let activeDetailEmpId = null;
 
   let state = {
     employees: [
@@ -780,7 +804,7 @@
   function handleLocalFallback(payload) {
     if (payload.action === "saveEmployee") {
       const d = payload.data;
-      const idx = state.employees.findIndex(e => e["Emp ID"] === d.empId);
+      const idx = state.employees.findIndex(e => String(e["Emp ID"]) === String(d.empId));
       const obj = {
         "Emp ID": d.empId,
         "Name": d.name,
@@ -797,6 +821,8 @@
       };
       if (idx >= 0) state.employees[idx] = obj;
       else state.employees.push(obj);
+    } else if (payload.action === "deleteEmployee") {
+      state.employees = state.employees.filter(e => String(e["Emp ID"]) !== String(payload.empId));
     } else if (payload.action === "saveLeave") {
       const d = payload.data;
       state.logs.unshift({
@@ -814,12 +840,12 @@
   }
 
   function getEmployeeBalances(emp) {
-    const empId = emp["Emp ID"];
+    const empId = String(emp["Emp ID"]);
     const result = {};
     LEAVE_CATEGORIES.forEach(cat => {
       const entitled = Number(emp[cat]) || 0;
       const taken = state.logs
-        .filter(l => l["Emp ID"] === empId && l["Leave Type"] === cat && l["Status"] === "Approved")
+        .filter(l => String(l["Emp ID"]) === empId && l["Leave Type"] === cat && l["Status"] === "Approved")
         .reduce((sum, l) => sum + (Number(l["Days"]) || 0), 0);
       result[cat] = {
         entitled,
@@ -835,6 +861,9 @@
     renderKPIs();
     renderLeaveLogs();
     renderEmployeesTable();
+    if (activeDetailEmpId && !state.employees.some(e => String(e["Emp ID"]) === String(activeDetailEmpId))) {
+      closeDetailCard();
+    }
   }
 
   function populateEmployeeDropdowns() {
@@ -877,7 +906,7 @@
     const tbody = document.getElementById("leaveTableBody");
 
     const filtered = state.logs.filter(l => {
-      if (fEmp && l["Emp ID"] !== fEmp) return false;
+      if (fEmp && String(l["Emp ID"]) !== fEmp) return false;
       if (fType && l["Leave Type"] !== fType) return false;
       if (fStat && l["Status"] !== fStat) return false;
       return true;
@@ -915,6 +944,7 @@
 
     tbody.innerHTML = state.employees.map(emp => {
       const bal = getEmployeeBalances(emp);
+      const safeId = String(emp["Emp ID"]).replace(/'/g, "\\'");
       return `
         <tr>
           <td><strong>${emp["Emp ID"]}</strong></td>
@@ -926,18 +956,32 @@
           <td><strong>${bal["Hospitalisation Leave"].left}</strong> / ${bal["Hospitalisation Leave"].entitled}</td>
           <td>${bal["Unpaid Leave"].taken} days</td>
           <td>
-            <button type="button" class="btn btn-sm btn-outline" onclick="viewEmployeeDetail('${emp["Emp ID"]}')">View All 7 Balances</button>
-            <button type="button" class="btn btn-sm btn-outline" onclick="openEmpModal('${emp["Emp ID"]}')">Edit Quotas</button>
+            <button type="button" class="btn btn-sm btn-outline" onclick="viewEmployeeDetail('${safeId}')">Balances</button>
+            <button type="button" class="btn btn-sm btn-outline" onclick="openEmpModal('${safeId}')">Edit</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="removeEmployee('${safeId}')">Remove</button>
           </td>
         </tr>
       `;
     }).join("");
   }
 
+  window.removeEmployee = async function (empId) {
+    const emp = state.employees.find(e => String(e["Emp ID"]) === String(empId));
+    const label = emp ? `${emp["Name"]} (${emp["Emp ID"]})` : empId;
+    if (!confirm(`Remove employee ${label} from the directory?`)) return;
+
+    closeModals();
+    if (String(activeDetailEmpId) === String(empId)) {
+      closeDetailCard();
+    }
+    await postToSheet({ action: "deleteEmployee", empId: empId });
+  };
+
   window.viewEmployeeDetail = function (empId) {
-    const emp = state.employees.find(e => e["Emp ID"] === empId);
+    const emp = state.employees.find(e => String(e["Emp ID"]) === String(empId));
     if (!emp) return;
 
+    activeDetailEmpId = emp["Emp ID"];
     const bal = getEmployeeBalances(emp);
     document.getElementById("detailEmpName").textContent = `${emp["Name"]} (${emp["Emp ID"]}) — Leave Balance Breakdown`;
     document.getElementById("detailEmpMeta").textContent = `${emp["Role"] || ""} • ${emp["Pass Type"] || ""} • ${emp["WhatsApp"] || ""}`;
@@ -967,6 +1011,7 @@
   };
 
   function closeDetailCard() {
+    activeDetailEmpId = null;
     document.getElementById("empDetailCard").classList.add("hidden");
   }
 
@@ -979,9 +1024,11 @@
 
   window.openEmpModal = function (empId = null) {
     const form = document.getElementById("empForm");
+    const removeBtn = document.getElementById("btnModalRemoveEmp");
     form.reset();
+
     if (empId) {
-      const emp = state.employees.find(e => e["Emp ID"] === empId);
+      const emp = state.employees.find(e => String(e["Emp ID"]) === String(empId));
       if (emp) {
         document.getElementById("empModalTitle").textContent = "Edit Employee & Declared Leaves";
         document.getElementById("empId").value = emp["Emp ID"];
@@ -996,9 +1043,14 @@
         document.getElementById("qEmerg").value = emp["Emergency Leave"] ?? 0;
         document.getElementById("qOther").value = emp["Other"] ?? 0;
         document.getElementById("qUnpaid").value = emp["Unpaid Leave"] ?? 0;
+
+        removeBtn.classList.remove("hidden");
+        removeBtn.onclick = () => removeEmployee(emp["Emp ID"]);
       }
     } else {
       document.getElementById("empModalTitle").textContent = "Declare Employee & Applicable Leave";
+      removeBtn.classList.add("hidden");
+      removeBtn.onclick = null;
     }
     document.getElementById("empModal").classList.add("open");
   };
@@ -1042,7 +1094,7 @@
   function updateAvailableHint() {
     const empId = document.getElementById("lvEmpId").value;
     const type = document.getElementById("lvType").value;
-    const emp = state.employees.find(e => e["Emp ID"] === empId);
+    const emp = state.employees.find(e => String(e["Emp ID"]) === String(empId));
     const hint = document.getElementById("lvBalanceHint");
     if (!emp) { hint.textContent = ""; return; }
 
@@ -1054,7 +1106,6 @@
     }
   }
 
-  // Bind all event listeners cleanly
   document.getElementById("btnSync").addEventListener("click", loadAllData);
   document.getElementById("btnOpenLeave").addEventListener("click", openLeaveModal);
   document.getElementById("tab-dashboard").addEventListener("click", () => switchView("dashboard"));
@@ -1097,7 +1148,7 @@
   document.getElementById("leaveForm").addEventListener("submit", async function (e) {
     e.preventDefault();
     const empId = document.getElementById("lvEmpId").value;
-    const emp = state.employees.find(x => x["Emp ID"] === empId);
+    const emp = state.employees.find(x => String(x["Emp ID"]) === String(empId));
     const data = {
       empId: empId,
       empName: emp ? emp["Name"] : empId,
@@ -1112,7 +1163,6 @@
     await postToSheet({ action: "saveLeave", data });
   });
 
-  // Initial render
   loadAllData();
 </script>
 </body>
