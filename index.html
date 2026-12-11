@@ -80,8 +80,47 @@
 
     .header-actions {
       display: flex;
-      gap: 10px;
+      gap: 12px;
       align-items: center;
+    }
+
+    /* Live Cloud Sync Pill */
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 500;
+      user-select: none;
+    }
+
+    .sync-pill svg {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+    }
+
+    .sync-pill.syncing {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .sync-pill.error {
+      background: rgba(127, 29, 29, 0.65);
+      border-color: #fecaca;
+    }
+
+    @keyframes pulseCloud {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.94); }
+    }
+
+    .sync-pill.syncing svg {
+      animation: pulseCloud 1.1s ease-in-out infinite;
     }
 
     /* Navigation Tabs */
@@ -150,16 +189,6 @@
 
     .btn-header-cta:hover {
       background: #fff1f2;
-    }
-
-    .btn-header-outline {
-      background: rgba(255, 255, 255, 0.12);
-      border-color: rgba(255, 255, 255, 0.35);
-      color: #ffffff;
-    }
-
-    .btn-header-outline:hover {
-      background: rgba(255, 255, 255, 0.22);
     }
 
     .btn-outline {
@@ -444,7 +473,10 @@
     </div>
   </div>
   <div class="header-actions">
-    <button type="button" class="btn btn-header-outline" id="btnSync">↻ Sync Sheet</button>
+    <div id="syncStatus" class="sync-pill syncing" title="Google Sheets Live Sync Status">
+      <span id="syncIcon"></span>
+      <span id="syncText">Syncing...</span>
+    </div>
     <button type="button" class="btn btn-header-cta" id="btnOpenLeave">+ Apply / Log Leave</button>
   </div>
 </header>
@@ -716,6 +748,49 @@
     this.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
   }, { once: true });
 
+  // Cloud SVG icons for live sync status
+  const CLOUD_SYNCING_SVG = `
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+      <path d="M12 13v4"/>
+      <path d="m10 15 2-2 2 2"/>
+    </svg>`;
+
+  const CLOUD_SYNCED_SVG = `
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+      <path d="m9.5 14.5 1.8 1.8 3.7-3.8"/>
+    </svg>`;
+
+  const CLOUD_OFFLINE_SVG = `
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+      <line x1="12" y1="11" x2="12" y2="14"/>
+      <line x1="12" y1="17" x2="12.01" y2="17"/>
+    </svg>`;
+
+  function setSyncState(mode, customText = null) {
+    const pill = document.getElementById("syncStatus");
+    const icon = document.getElementById("syncIcon");
+    const text = document.getElementById("syncText");
+
+    pill.classList.remove("syncing", "error");
+
+    if (mode === "syncing") {
+      pill.classList.add("syncing");
+      icon.innerHTML = CLOUD_SYNCING_SVG;
+      text.textContent = customText || "Syncing...";
+    } else if (mode === "synced") {
+      const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      icon.innerHTML = CLOUD_SYNCED_SVG;
+      text.textContent = customText || `Synced • ${timeStr}`;
+    } else {
+      pill.classList.add("error");
+      icon.innerHTML = CLOUD_OFFLINE_SVG;
+      text.textContent = customText || "Sync Retry";
+    }
+  }
+
   const LEAVE_CATEGORIES = [
     "Annual Leave",
     "Sick Leave",
@@ -761,8 +836,11 @@
   };
 
   async function loadAllData() {
+    setSyncState("syncing", "Syncing...");
+
     if (!SCRIPT_URL || SCRIPT_URL.includes("YOUR_GOOGLE_APPS_SCRIPT")) {
       refreshUI();
+      setTimeout(() => setSyncState("synced"), 400);
       return;
     }
 
@@ -773,17 +851,24 @@
         state.employees = data.employees || [];
         state.logs = data.logs || [];
         refreshUI();
+        setSyncState("synced");
+      } else {
+        setSyncState("error", "Sync Error");
       }
     } catch (err) {
       console.error("Sync error:", err);
       refreshUI();
+      setSyncState("error", "Offline");
     }
   }
 
   async function postToSheet(payload) {
+    setSyncState("syncing", "Syncing...");
+
     if (!SCRIPT_URL || SCRIPT_URL.includes("YOUR_GOOGLE_APPS_SCRIPT")) {
       handleLocalFallback(payload);
       refreshUI();
+      setTimeout(() => setSyncState("synced"), 400);
       return;
     }
 
@@ -795,9 +880,12 @@
       const data = await res.json();
       if (data.status === "success") {
         await loadAllData();
+      } else {
+        setSyncState("error", "Save Error");
       }
     } catch (err) {
       console.error("Save error:", err);
+      setSyncState("error", "Save Failed");
     }
   }
 
@@ -823,6 +911,7 @@
       else state.employees.push(obj);
     } else if (payload.action === "deleteEmployee") {
       state.employees = state.employees.filter(e => String(e["Emp ID"]) !== String(payload.empId));
+      state.logs = state.logs.filter(l => String(l["Emp ID"]) !== String(payload.empId));
     } else if (payload.action === "saveLeave") {
       const d = payload.data;
       state.logs.unshift({
@@ -1106,7 +1195,6 @@
     }
   }
 
-  document.getElementById("btnSync").addEventListener("click", loadAllData);
   document.getElementById("btnOpenLeave").addEventListener("click", openLeaveModal);
   document.getElementById("tab-dashboard").addEventListener("click", () => switchView("dashboard"));
   document.getElementById("tab-employees").addEventListener("click", () => switchView("employees"));
@@ -1163,7 +1251,12 @@
     await postToSheet({ action: "saveLeave", data });
   });
 
+  // Initial load + automatic background sync every 30s & on tab focus
   loadAllData();
+  setInterval(loadAllData, 30000);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) loadAllData();
+  });
 </script>
 </body>
 </html>
