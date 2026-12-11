@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PS Electrical Solutions — Leave Management</title>
+  <style>
+    :root {
+      --bg: #fdf8f8;
+      --surface: #ffffff;
+      --primary: #7f1d1d;
+      --accent: #c81d32;
+      --accent-dark: #9f1239;
+      --accent-light: #fff1f2;
+      --border: #fecdd3;
+      --border-neutral: #e2e8f0;
+      --text: #1e293b;
+      --muted: #64748b;
+      --green-bg: #dcfce7;
+      --green-fg: #166534;
+      --amber-bg: #fef3c7;
+      --amber-fg: #92400e;
+      --red-bg: #fee2e2;
+      --red-fg: #991b1b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #991b1b 0%, #c81d32 100%);
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(153, 27, 27, 0.2);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #fff;
+      padding: 2px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .brand p {
+      font-size: 0.8rem;
+      color: #fecdd3;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    /* Navigation Tabs */
+    .nav-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border-neutral);
+      padding: 0 24px;
+      display: flex;
+      gap: 24px;
+    }
+
+    .nav-tab {
+      padding: 14px 4px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--muted);
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      background: none;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+      transition: 0.15s;
+    }
+
+    .nav-tab:hover {
+      color: var(--accent);
+    }
+
+    .nav-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    /* Container */
+    .container {
+      max-width: 1200px;
+      margin: 24px auto;
+      padding: 0 20px;
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: 0.15s;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-dark);
+    }
+
+    .btn-header-cta {
+      background: #ffffff;
+      color: var(--accent);
+    }
+
+    .btn-header-cta:hover {
+      background: #fff1f2;
+    }
+
+    .btn-header-outline {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+    }
+
+    .btn-header-outline:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      border-color: var(--border-neutral);
+      color: var(--text);
+    }
+
+    .btn-outline:hover {
+      background: var(--accent-light);
+      border-color: var(--border);
+      color: var(--accent);
+    }
+
+    .btn-sm {
+      padding: 4px 10px;
+      font-size: 0.78rem;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border-neutral);
+      border-top: 3px solid var(--accent);
+      border-radius: 10px;
+      padding: 18px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    }
+
+    .kpi-card span {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .kpi-card h2 {
+      font-size: 1.75rem;
+      margin-top: 6px;
+      color: var(--primary);
+    }
+
+    /* Cards & Tables */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-neutral);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 24px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    }
+
+    .card-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-neutral);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .card-header h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .filters {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    select, input, textarea {
+      padding: 8px 10px;
+      border: 1px solid var(--border-neutral);
+      border-radius: 6px;
+      font-size: 0.85rem;
+      color: var(--text);
+      background: #fff;
+    }
+
+    select:focus, input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-neutral);
+      white-space: nowrap;
+    }
+
+    th {
+      background: #fff5f5;
+      font-weight: 600;
+      color: var(--primary);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+    }
+
+    tr:hover {
+      background: #fffafa;
+    }
+
+    /* Badges */
+    .badge {
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      display: inline-block;
+    }
+
+    .badge-approved {
+      background: var(--green-bg);
+      color: var(--green-fg);
+    }
+
+    .badge-pending {
+      background: var(--amber-bg);
+      color: var(--amber-fg);
+    }
+
+    .badge-rejected {
+      background: var(--red-bg);
+      color: var(--red-fg);
+    }
+
+    /* Employee Detail Balance Grid */
+    .balance-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      padding: 20px;
+    }
+
+    .bal-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      background: #fffafa;
+    }
+
+    .bal-box h4 {
+      font-size: 0.85rem;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .bal-stats {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .bal-left {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 6px;
+    }
+
+    .bal-low {
+      color: var(--red-fg);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 10px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      border-top: 4px solid var(--accent);
+    }
+
+    .modal h3 {
+      margin-bottom: 16px;
+      font-size: 1.1rem;
+      color: var(--primary);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <img id="companyLogo" src="Logo Updated.jpg" alt="PS Electrical Solutions Logo" class="brand-logo" />
+    <div>
+      <h1>PS Electrical Solutions Pte Ltd</h1>
+      <p>Employee Leave Management &amp; Balance Tracker</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button type="button" class="btn btn-header-outline" id="btnSync">↻ Sync Sheet</button>
+    <button type="button" class="btn btn-header-cta" id="btnOpenLeave">+ Apply / Log Leave</button>
+  </div>
+</header>
+
+<nav class="nav-bar">
+  <button type="button" class="nav-tab active" id="tab-dashboard">Dashboard &amp; Leave Log</button>
+  <button type="button" class="nav-tab" id="tab-employees">Employees &amp; Leave Quotas</button>
+</nav>
+
+<div class="container">
+  <!-- VIEW 1: MINIMALISTIC DASHBOARD & LEAVE LOG -->
+  <section id="view-dashboard">
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <span>Total Employees</span>
+        <h2 id="kpi-staff">0</h2>
+      </div>
+      <div class="kpi-card">
+        <span>Approved Leave Days</span>
+        <h2 id="kpi-approved">0</h2>
+      </div>
+      <div class="kpi-card">
+        <span>Pending Approvals</span>
+        <h2 id="kpi-pending">0</h2>
+      </div>
+      <div class="kpi-card">
+        <span>On Leave Today</span>
+        <h2 id="kpi-today">0</h2>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3>Leave Applications &amp; Status</h3>
+        <div class="filters">
+          <select id="filterEmp">
+            <option value="">All Employees</option>
+          </select>
+          <select id="filterType">
+            <option value="">All Leave Types</option>
+            <option>Annual Leave</option>
+            <option>Sick Leave</option>
+            <option>Hospitalisation Leave</option>
+            <option>Compassionate Leave</option>
+            <option>Emergency Leave</option>
+            <option>Unpaid Leave</option>
+            <option>Other</option>
+          </select>
+          <select id="filterStatus">
+            <option value="">All Status</option>
+            <option>Pending</option>
+            <option>Approved</option>
+            <option>Rejected</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Log ID</th>
+              <th>Employee</th>
+              <th>Leave Type</th>
+              <th>Start Date</th>
+              <th>End Date</th>
+              <th>No. of Days</th>
+              <th>Status</th>
+              <th>Remarks</th>
+            </tr>
+          </thead>
+          <tbody id="leaveTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: SEPARATE EMPLOYEES & LEAVE BALANCES SECTION -->
+  <section id="view-employees" class="hidden">
+    <div class="card">
+      <div class="card-header">
+        <h3>Employee Directory &amp; Declared Leave Quotas</h3>
+        <button type="button" class="btn btn-primary" id="btnAddEmp">+ Add / Declare Employee Leave</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Emp ID</th>
+              <th>Name</th>
+              <th>Role</th>
+              <th>Pass Type</th>
+              <th>Annual Left</th>
+              <th>Sick Left</th>
+              <th>Hosp. Left</th>
+              <th>Unpaid Taken</th>
+              <th>Details / Edit</th>
+            </tr>
+          </thead>
+          <tbody id="empTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Separate Employee Leave Breakdown Card -->
+    <div id="empDetailCard" class="card hidden">
+      <div class="card-header">
+        <div>
+          <h3 id="detailEmpName">Employee Leave Breakdown</h3>
+          <p id="detailEmpMeta" style="font-size:0.82rem; color:var(--muted);"></p>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" id="btnCloseDetail">Close</button>
+      </div>
+      <div class="balance-grid" id="detailBalanceGrid"></div>
+    </div>
+  </section>
+</div>
+
+<!-- MODAL 1: ADD / EDIT EMPLOYEE & DECLARE LEAVE QUOTAS -->
+<div class="modal-backdrop" id="empModal">
+  <div class="modal">
+    <h3 id="empModalTitle">Declare Employee &amp; Applicable Leave</h3>
+    <form id="empForm">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Employee ID *</label>
+          <input type="text" id="empId" required placeholder="e.g. PSE-002" />
+        </div>
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input type="text" id="empName" required placeholder="e.g. Tamil" />
+        </div>
+        <div class="form-group">
+          <label>Designation / Role</label>
+          <input type="text" id="empRole" placeholder="e.g. Electrical Technician" />
+        </div>
+        <div class="form-group">
+          <label>Pass / Work Status</label>
+          <select id="empPass">
+            <option>Work Permit</option>
+            <option>S Pass</option>
+            <option>EP</option>
+            <option>Singaporean / PR</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>WhatsApp / Contact Number</label>
+          <input type="text" id="empWhatsapp" placeholder="+65 9XXX XXXX" />
+        </div>
+
+        <div class="form-group full" style="margin-top:6px; border-top:1px solid var(--border-neutral); padding-top:10px;">
+          <label style="color:var(--primary); font-size:0.85rem;">Declared Applicable Leaves (Days per Year)</label>
+        </div>
+
+        <div class="form-group">
+          <label>Annual Leave</label>
+          <input type="number" step="0.5" min="0" id="qAnnual" value="8" required />
+        </div>
+        <div class="form-group">
+          <label>Sick Leave</label>
+          <input type="number" step="0.5" min="0" id="qSick" value="14" required />
+        </div>
+        <div class="form-group">
+          <label>Hospitalisation Leave</label>
+          <input type="number" step="0.5" min="0" id="qHosp" value="60" required />
+        </div>
+        <div class="form-group">
+          <label>Compassionate Leave</label>
+          <input type="number" step="0.5" min="0" id="qComp" value="3" required />
+        </div>
+        <div class="form-group">
+          <label>Emergency Leave</label>
+          <input type="number" step="0.5" min="0" id="qEmerg" value="2" required />
+        </div>
+        <div class="form-group">
+          <label>Other Leave</label>
+          <input type="number" step="0.5" min="0" id="qOther" value="0" required />
+        </div>
+        <div class="form-group full">
+          <label>Unpaid Leave Limit (Leave 0 to track total taken)</label>
+          <input type="number" step="0.5" min="0" id="qUnpaid" value="0" />
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" id="btnCancelEmp">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Employee</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL 2: APPLY / RECORD LEAVE -->
+<div class="modal-backdrop" id="leaveModal">
+  <div class="modal">
+    <h3>Record Employee Leave</h3>
+    <form id="leaveForm">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Select Employee *</label>
+          <select id="lvEmpId" required></select>
+        </div>
+        <div class="form-group full">
+          <label>Leave Type *</label>
+          <select id="lvType" required>
+            <option>Annual Leave</option>
+            <option>Sick Leave</option>
+            <option>Hospitalisation Leave</option>
+            <option>Compassionate Leave</option>
+            <option>Emergency Leave</option>
+            <option>Unpaid Leave</option>
+            <option>Other</option>
+          </select>
+          <small id="lvBalanceHint" style="color:var(--accent); font-weight:600; margin-top:2px;"></small>
+        </div>
+        <div class="form-group">
+          <label>Start Date *</label>
+          <input type="date" id="lvStart" required />
+        </div>
+        <div class="form-group">
+          <label>End Date *</label>
+          <input type="date" id="lvEnd" required />
+        </div>
+        <div class="form-group">
+          <label>Duration Type</label>
+          <select id="lvDayMode">
+            <option value="full">Full Day(s)</option>
+            <option value="half">Half Day (0.5)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>No. of Days *</label>
+          <input type="number" step="0.5" min="0.5" id="lvDays" required />
+        </div>
+        <div class="form-group full">
+          <label>Leave Status</label>
+          <select id="lvStatus">
+            <option value="Approved">Approved</option>
+            <option value="Pending">Pending</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Remarks / MC Ref / Site Handover</label>
+          <input type="text" id="lvRemarks" placeholder="Optional notes" />
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" id="btnCancelLeave">Cancel</button>
+        <button type="submit" class="btn btn-primary">Submit Leave</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // PASTE YOUR DEPLOYED GOOGLE APPS SCRIPT WEB APP URL INSIDE THE QUOTES:
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxz20jpZhbXhZm3xp8vgcq0di-vCrfMNcCMpLblrkRGJC0EYpI6RXEU7QBUP6lB_Qg3_g/exec";
+
+  // Safe logo fallback if Logo Updated.jpg is not found in repo
+  const logoImg = document.getElementById("companyLogo");
+  logoImg.addEventListener("error", function () {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#c81d32" stroke="#ffffff" stroke-width="3"/><text x="50" y="64" font-family="Georgia,serif" font-size="46" font-weight="bold" fill="#ffffff" text-anchor="middle">PS</text></svg>';
+    this.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }, { once: true });
+
+  const LEAVE_CATEGORIES = [
+    "Annual Leave",
+    "Sick Leave",
+    "Hospitalisation Leave",
+    "Compassionate Leave",
+    "Emergency Leave",
+    "Unpaid Leave",
+    "Other"
+  ];
+
+  let state = {
+    employees: [
+      {
+        "Emp ID": "PSE-001",
+        "Name": "Mohan",
+        "Role": "Senior Electrical Technician",
+        "Pass Type": "Work Permit",
+        "WhatsApp": "+65 9123 4567",
+        "Annual Leave": 10,
+        "Sick Leave": 14,
+        "Hospitalisation Leave": 60,
+        "Compassionate Leave": 3,
+        "Emergency Leave": 2,
+        "Unpaid Leave": 0,
+        "Other": 2
+      }
+    ],
+    logs: [
+      {
+        "Log ID": "LV-1001",
+        "Emp ID": "PSE-001",
+        "Employee Name": "Mohan",
+        "Leave Type": "Annual Leave",
+        "Start Date": "2026-12-14",
+        "End Date": "2026-12-16",
+        "Days": 3,
+        "Status": "Approved",
+        "Remarks": "Personal travel"
+      }
+    ]
+  };
+
+  async function loadAllData() {
+    if (!SCRIPT_URL || SCRIPT_URL.includes("YOUR_GOOGLE_APPS_SCRIPT")) {
+      refreshUI();
+      return;
+    }
+
+    try {
+      const res = await fetch(SCRIPT_URL);
+      const data = await res.json();
+      if (data.status === "success") {
+        state.employees = data.employees || [];
+        state.logs = data.logs || [];
+        refreshUI();
+      }
+    } catch (err) {
+      console.error("Sync error:", err);
+      refreshUI();
+    }
+  }
+
+  async function postToSheet(payload) {
+    if (!SCRIPT_URL || SCRIPT_URL.includes("YOUR_GOOGLE_APPS_SCRIPT")) {
+      handleLocalFallback(payload);
+      refreshUI();
+      return;
+    }
+
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data.status === "success") {
+        await loadAllData();
+      }
+    } catch (err) {
+      console.error("Save error:", err);
+    }
+  }
+
+  function handleLocalFallback(payload) {
+    if (payload.action === "saveEmployee") {
+      const d = payload.data;
+      const idx = state.employees.findIndex(e => e["Emp ID"] === d.empId);
+      const obj = {
+        "Emp ID": d.empId,
+        "Name": d.name,
+        "Role": d.role,
+        "Pass Type": d.passType,
+        "WhatsApp": d.whatsapp,
+        "Annual Leave": Number(d.annualLeave),
+        "Sick Leave": Number(d.sickLeave),
+        "Hospitalisation Leave": Number(d.hospitalisationLeave),
+        "Compassionate Leave": Number(d.compassionateLeave),
+        "Emergency Leave": Number(d.emergencyLeave),
+        "Unpaid Leave": Number(d.unpaidLeave),
+        "Other": Number(d.otherLeave)
+      };
+      if (idx >= 0) state.employees[idx] = obj;
+      else state.employees.push(obj);
+    } else if (payload.action === "saveLeave") {
+      const d = payload.data;
+      state.logs.unshift({
+        "Log ID": "LV-" + Math.floor(1000 + Math.random() * 9000),
+        "Emp ID": d.empId,
+        "Employee Name": d.empName,
+        "Leave Type": d.leaveType,
+        "Start Date": d.startDate,
+        "End Date": d.endDate,
+        "Days": Number(d.days),
+        "Status": d.status,
+        "Remarks": d.remarks
+      });
+    }
+  }
+
+  function getEmployeeBalances(emp) {
+    const empId = emp["Emp ID"];
+    const result = {};
+    LEAVE_CATEGORIES.forEach(cat => {
+      const entitled = Number(emp[cat]) || 0;
+      const taken = state.logs
+        .filter(l => l["Emp ID"] === empId && l["Leave Type"] === cat && l["Status"] === "Approved")
+        .reduce((sum, l) => sum + (Number(l["Days"]) || 0), 0);
+      result[cat] = {
+        entitled,
+        taken,
+        left: cat === "Unpaid Leave" && entitled === 0 ? taken : entitled - taken
+      };
+    });
+    return result;
+  }
+
+  function refreshUI() {
+    populateEmployeeDropdowns();
+    renderKPIs();
+    renderLeaveLogs();
+    renderEmployeesTable();
+  }
+
+  function populateEmployeeDropdowns() {
+    const filterSel = document.getElementById("filterEmp");
+    const modalSel = document.getElementById("lvEmpId");
+    const currentFilter = filterSel.value;
+
+    filterSel.innerHTML = '<option value="">All Employees</option>';
+    modalSel.innerHTML = "";
+
+    state.employees.forEach(emp => {
+      const opt1 = new Option(`${emp["Name"]} (${emp["Emp ID"]})`, emp["Emp ID"]);
+      const opt2 = new Option(`${emp["Name"]} (${emp["Emp ID"]})`, emp["Emp ID"]);
+      filterSel.add(opt1);
+      modalSel.add(opt2);
+    });
+    filterSel.value = currentFilter;
+  }
+
+  function renderKPIs() {
+    const today = new Date().toISOString().slice(0, 10);
+    const approvedDays = state.logs
+      .filter(l => l["Status"] === "Approved")
+      .reduce((s, l) => s + (Number(l["Days"]) || 0), 0);
+    const pendingCount = state.logs.filter(l => l["Status"] === "Pending").length;
+    const onLeaveToday = state.logs.filter(l =>
+      l["Status"] === "Approved" && l["Start Date"] <= today && l["End Date"] >= today
+    ).length;
+
+    document.getElementById("kpi-staff").textContent = state.employees.length;
+    document.getElementById("kpi-approved").textContent = approvedDays;
+    document.getElementById("kpi-pending").textContent = pendingCount;
+    document.getElementById("kpi-today").textContent = onLeaveToday;
+  }
+
+  function renderLeaveLogs() {
+    const fEmp = document.getElementById("filterEmp").value;
+    const fType = document.getElementById("filterType").value;
+    const fStat = document.getElementById("filterStatus").value;
+    const tbody = document.getElementById("leaveTableBody");
+
+    const filtered = state.logs.filter(l => {
+      if (fEmp && l["Emp ID"] !== fEmp) return false;
+      if (fType && l["Leave Type"] !== fType) return false;
+      if (fStat && l["Status"] !== fStat) return false;
+      return true;
+    });
+
+    if (!filtered.length) {
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--muted); padding:24px;">No leave records found.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(l => {
+      const st = l["Status"] || "Pending";
+      const badgeClass = st === "Approved" ? "badge-approved" : st === "Rejected" ? "badge-rejected" : "badge-pending";
+      return `
+        <tr>
+          <td><strong>${l["Log ID"]}</strong></td>
+          <td>${l["Employee Name"]} <small style="color:var(--muted)">(${l["Emp ID"]})</small></td>
+          <td>${l["Leave Type"]}</td>
+          <td>${l["Start Date"]}</td>
+          <td>${l["End Date"]}</td>
+          <td><strong>${l["Days"]}</strong></td>
+          <td><span class="badge ${badgeClass}">${st}</span></td>
+          <td>${l["Remarks"] || "-"}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function renderEmployeesTable() {
+    const tbody = document.getElementById("empTableBody");
+    if (!state.employees.length) {
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:var(--muted); padding:24px;">No employees added yet.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = state.employees.map(emp => {
+      const bal = getEmployeeBalances(emp);
+      return `
+        <tr>
+          <td><strong>${emp["Emp ID"]}</strong></td>
+          <td>${emp["Name"]}</td>
+          <td>${emp["Role"] || "-"}</td>
+          <td>${emp["Pass Type"] || "-"}</td>
+          <td><strong>${bal["Annual Leave"].left}</strong> / ${bal["Annual Leave"].entitled}</td>
+          <td><strong>${bal["Sick Leave"].left}</strong> / ${bal["Sick Leave"].entitled}</td>
+          <td><strong>${bal["Hospitalisation Leave"].left}</strong> / ${bal["Hospitalisation Leave"].entitled}</td>
+          <td>${bal["Unpaid Leave"].taken} days</td>
+          <td>
+            <button type="button" class="btn btn-sm btn-outline" onclick="viewEmployeeDetail('${emp["Emp ID"]}')">View All 7 Balances</button>
+            <button type="button" class="btn btn-sm btn-outline" onclick="openEmpModal('${emp["Emp ID"]}')">Edit Quotas</button>
+          </td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  window.viewEmployeeDetail = function (empId) {
+    const emp = state.employees.find(e => e["Emp ID"] === empId);
+    if (!emp) return;
+
+    const bal = getEmployeeBalances(emp);
+    document.getElementById("detailEmpName").textContent = `${emp["Name"]} (${emp["Emp ID"]}) — Leave Balance Breakdown`;
+    document.getElementById("detailEmpMeta").textContent = `${emp["Role"] || ""} • ${emp["Pass Type"] || ""} • ${emp["WhatsApp"] || ""}`;
+
+    const grid = document.getElementById("detailBalanceGrid");
+    grid.innerHTML = LEAVE_CATEGORIES.map(cat => {
+      const item = bal[cat];
+      const isUnpaidUnlimited = cat === "Unpaid Leave" && item.entitled === 0;
+      const lowClass = !isUnpaidUnlimited && item.left <= 2 ? "bal-low" : "";
+      return `
+        <div class="bal-box">
+          <h4>${cat}</h4>
+          <div class="bal-stats">
+            <span>Declared: <strong>${isUnpaidUnlimited ? "Tracked" : item.entitled + " d"}</strong></span>
+            <span>Taken: <strong>${item.taken} d</strong></span>
+          </div>
+          <div class="bal-left ${lowClass}">
+            ${isUnpaidUnlimited ? item.taken + " Days Taken" : item.left + " Days Left"}
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    const card = document.getElementById("empDetailCard");
+    card.classList.remove("hidden");
+    card.scrollIntoView({ behavior: "smooth" });
+  };
+
+  function closeDetailCard() {
+    document.getElementById("empDetailCard").classList.add("hidden");
+  }
+
+  function switchView(view) {
+    document.getElementById("view-dashboard").classList.toggle("hidden", view !== "dashboard");
+    document.getElementById("view-employees").classList.toggle("hidden", view !== "employees");
+    document.getElementById("tab-dashboard").classList.toggle("active", view === "dashboard");
+    document.getElementById("tab-employees").classList.toggle("active", view === "employees");
+  }
+
+  window.openEmpModal = function (empId = null) {
+    const form = document.getElementById("empForm");
+    form.reset();
+    if (empId) {
+      const emp = state.employees.find(e => e["Emp ID"] === empId);
+      if (emp) {
+        document.getElementById("empModalTitle").textContent = "Edit Employee & Declared Leaves";
+        document.getElementById("empId").value = emp["Emp ID"];
+        document.getElementById("empName").value = emp["Name"];
+        document.getElementById("empRole").value = emp["Role"] || "";
+        document.getElementById("empPass").value = emp["Pass Type"] || "Work Permit";
+        document.getElementById("empWhatsapp").value = emp["WhatsApp"] || "";
+        document.getElementById("qAnnual").value = emp["Annual Leave"] ?? 0;
+        document.getElementById("qSick").value = emp["Sick Leave"] ?? 0;
+        document.getElementById("qHosp").value = emp["Hospitalisation Leave"] ?? 0;
+        document.getElementById("qComp").value = emp["Compassionate Leave"] ?? 0;
+        document.getElementById("qEmerg").value = emp["Emergency Leave"] ?? 0;
+        document.getElementById("qOther").value = emp["Other"] ?? 0;
+        document.getElementById("qUnpaid").value = emp["Unpaid Leave"] ?? 0;
+      }
+    } else {
+      document.getElementById("empModalTitle").textContent = "Declare Employee & Applicable Leave";
+    }
+    document.getElementById("empModal").classList.add("open");
+  };
+
+  function openLeaveModal() {
+    if (!state.employees.length) {
+      alert("Please add an employee first under 'Employees & Leave Quotas'.");
+      switchView("employees");
+      return;
+    }
+    document.getElementById("leaveForm").reset();
+    const today = new Date().toISOString().slice(0, 10);
+    document.getElementById("lvStart").value = today;
+    document.getElementById("lvEnd").value = today;
+    calculateDays();
+    updateAvailableHint();
+    document.getElementById("leaveModal").classList.add("open");
+  }
+
+  function closeModals() {
+    document.getElementById("empModal").classList.remove("open");
+    document.getElementById("leaveModal").classList.remove("open");
+  }
+
+  function calculateDays() {
+    const mode = document.getElementById("lvDayMode").value;
+    if (mode === "half") {
+      document.getElementById("lvDays").value = 0.5;
+      return;
+    }
+    const s = document.getElementById("lvStart").value;
+    const e = document.getElementById("lvEnd").value;
+    if (s && e) {
+      const start = new Date(s);
+      const end = new Date(e);
+      const diff = Math.round((end - start) / (1000 * 60 * 60 * 24)) + 1;
+      document.getElementById("lvDays").value = diff > 0 ? diff : 1;
+    }
+  }
+
+  function updateAvailableHint() {
+    const empId = document.getElementById("lvEmpId").value;
+    const type = document.getElementById("lvType").value;
+    const emp = state.employees.find(e => e["Emp ID"] === empId);
+    const hint = document.getElementById("lvBalanceHint");
+    if (!emp) { hint.textContent = ""; return; }
+
+    const bal = getEmployeeBalances(emp)[type];
+    if (type === "Unpaid Leave" && bal.entitled === 0) {
+      hint.textContent = `Unpaid leave taken so far: ${bal.taken} day(s)`;
+    } else {
+      hint.textContent = `Remaining ${type}: ${bal.left} of ${bal.entitled} day(s) left`;
+    }
+  }
+
+  // Bind all event listeners cleanly
+  document.getElementById("btnSync").addEventListener("click", loadAllData);
+  document.getElementById("btnOpenLeave").addEventListener("click", openLeaveModal);
+  document.getElementById("tab-dashboard").addEventListener("click", () => switchView("dashboard"));
+  document.getElementById("tab-employees").addEventListener("click", () => switchView("employees"));
+  document.getElementById("btnAddEmp").addEventListener("click", () => openEmpModal());
+  document.getElementById("btnCloseDetail").addEventListener("click", closeDetailCard);
+  document.getElementById("btnCancelEmp").addEventListener("click", closeModals);
+  document.getElementById("btnCancelLeave").addEventListener("click", closeModals);
+
+  document.getElementById("filterEmp").addEventListener("change", renderLeaveLogs);
+  document.getElementById("filterType").addEventListener("change", renderLeaveLogs);
+  document.getElementById("filterStatus").addEventListener("change", renderLeaveLogs);
+
+  document.getElementById("lvEmpId").addEventListener("change", updateAvailableHint);
+  document.getElementById("lvType").addEventListener("change", updateAvailableHint);
+  document.getElementById("lvStart").addEventListener("change", calculateDays);
+  document.getElementById("lvEnd").addEventListener("change", calculateDays);
+  document.getElementById("lvDayMode").addEventListener("change", calculateDays);
+
+  document.getElementById("empForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    const data = {
+      empId: document.getElementById("empId").value.trim(),
+      name: document.getElementById("empName").value.trim(),
+      role: document.getElementById("empRole").value.trim(),
+      passType: document.getElementById("empPass").value,
+      whatsapp: document.getElementById("empWhatsapp").value.trim(),
+      annualLeave: document.getElementById("qAnnual").value,
+      sickLeave: document.getElementById("qSick").value,
+      hospitalisationLeave: document.getElementById("qHosp").value,
+      compassionateLeave: document.getElementById("qComp").value,
+      emergencyLeave: document.getElementById("qEmerg").value,
+      otherLeave: document.getElementById("qOther").value,
+      unpaidLeave: document.getElementById("qUnpaid").value
+    };
+    closeModals();
+    await postToSheet({ action: "saveEmployee", data });
+  });
+
+  document.getElementById("leaveForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    const empId = document.getElementById("lvEmpId").value;
+    const emp = state.employees.find(x => x["Emp ID"] === empId);
+    const data = {
+      empId: empId,
+      empName: emp ? emp["Name"] : empId,
+      leaveType: document.getElementById("lvType").value,
+      startDate: document.getElementById("lvStart").value,
+      endDate: document.getElementById("lvEnd").value,
+      days: document.getElementById("lvDays").value,
+      status: document.getElementById("lvStatus").value,
+      remarks: document.getElementById("lvRemarks").value.trim()
+    };
+    closeModals();
+    await postToSheet({ action: "saveLeave", data });
+  });
+
+  // Initial render
+  loadAllData();
+</script>
+</body>
+</html>
